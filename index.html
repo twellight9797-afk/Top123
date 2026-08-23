@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lashio Express Management System Pro Ultimate V9</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-main: #0b132b;
+            --bg-card: #1c2541;
+            --bg-card-hover: #232ed1;
+            --border: #3a506b;
+            --text-main: #ffffff;
+            --text-sub: #a0aec0;
+            --accent: #00f5d4;
+            --accent-glow: rgba(0, 245, 212, 0.3);
+            --success: #10b981;
+            --danger: #ff0055;
+            --warning: #ffb703;
+            --purple: #7b2cbf;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); max-width: 600px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+
+        /* Modern Gradient Header */
+        .header { text-align: center; padding: 16px; background: linear-gradient(135deg, #1c2541 0%, #0b132b 100%); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); }
+        .header h1 { font-size: 1.3rem; color: var(--accent); text-shadow: 0 0 10px var(--accent-glow); letter-spacing: 0.5px; }
+        .cloud-badge { display: inline-block; font-size: 0.7rem; padding: 4px 10px; border-radius: 20px; margin-top: 5px; font-weight: bold; background: #3a506b; color: var(--text-sub); }
+        .cloud-badge.online { background: #064e3b; color: #34d399; box-shadow: 0 0 8px #34d39966; }
+
+        /* Telegram-Style Navigation */
+        .tab-bar { display: flex; background: #1c2541; border-bottom: 2px solid var(--border); overflow-x: auto; position: sticky; top: 62px; z-index: 10; }
+        .tab-item { flex: 1; min-width: 100px; padding: 14px 8px; text-align: center; font-size: 0.85rem; font-weight: 600; color: var(--text-sub); cursor: pointer; border-bottom: 3px solid transparent; transition: 0.3s; white-space: nowrap; }
+        .tab-item.active { color: var(--accent); border-bottom-color: var(--accent); background: rgba(0, 245, 212, 0.08); }
+
+        .tab-content { display: none; padding: 16px; flex: 1; }
+        .tab-content.active { display: block; }
+
+        .section-title { font-size: 0.95rem; color: var(--accent); margin: 18px 0 12px 0; border-bottom: 1px solid var(--border); padding-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+        .grid-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 16px; }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+
+        /* Glowing Pro Cards */
+        .btn-card { background: linear-gradient(145deg, #1c2541, #151d33); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: var(--text-main); text-align: center; font-size: 0.82rem; font-weight: 600; transition: all 0.25s ease; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .btn-card i { font-size: 1.4rem; }
+        .btn-card:active { transform: scale(0.97); }
+
+        .c-blue { color: #3b82f6; border-left: 4px solid #3b82f6; }
+        .c-green { color: #10b981; border-left: 4px solid #10b981; }
+        .c-cyan { color: #00f5d4; border-left: 4px solid #00f5d4; }
+        .c-yellow { color: #ffb703; border-left: 4px solid #ffb703; }
+        .c-purple { color: #7b2cbf; border-left: 4px solid #7b2cbf; }
+        .c-red { color: #ff0055; border-left: 4px solid #ff0055; }
+        .c-pink { color: #f72585; border-left: 4px solid #f72585; }
+        .c-orange { color: #fb5607; border-left: 4px solid #fb5607; }
+
+        /* Stat Counter Card */
+        .stat-card { background: linear-gradient(135deg, #2b2d42, #1c2541); border: 1px solid var(--accent); border-radius: 12px; padding: 12px; margin-bottom: 14px; display: flex; justify-content: space-around; text-align: center; }
+        .stat-box h4 { font-size: 0.75rem; color: var(--text-sub); }
+        .stat-box p { font-size: 1.2rem; font-weight: bold; color: var(--accent); }
+
+        /* Modals & Forms */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); justify-content: center; align-items: center; padding: 16px; z-index: 100; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; width: 100%; max-width: 500px; padding: 20px; max-height: 85vh; overflow-y: auto; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .close-btn { background: none; border: none; color: var(--text-sub); font-size: 1.5rem; cursor: pointer; }
+
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 0.8rem; color: var(--text-sub); margin-bottom: 6px; }
+        .form-group input, .form-group select { width: 100%; padding: 12px; background: #0b132b; border: 1px solid var(--border); color: white; border-radius: 8px; outline: none; font-size: 0.9rem; }
+        .form-group input:focus { border-color: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+        .search-box { width: 100%; padding: 10px; background: #0b132b; border: 1px solid var(--accent); color: white; border-radius: 8px; outline: none; margin-bottom: 12px; }
+        .submit-btn { width: 100%; padding: 12px; background: var(--accent); color: #000; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; margin-top: 8px; font-size: 0.95rem; }
+
+        .data-list { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+        .data-item { background: #0b132b; padding: 12px; border-radius: 10px; border-left: 4px solid var(--accent); font-size: 0.85rem; display: flex; justify-content: space-between; align-items: flex-start; }
+        .img-preview { width: 100%; max-height: 180px; object-fit: cover; border-radius: 8px; margin-top: 8px; border: 1px solid var(--border); }
+        .copy-btn { background: var(--border); color: white; border: none; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 0.75rem; margin-left: 6px; }
+
+        .report-box { background: #0b132b; padding: 16px; border-radius: 12px; margin-top: 12px; border: 1px solid var(--border); }
+        .report-tab-btn { padding: 8px 14px; background: #0b132b; border: 1px solid var(--border); color: white; border-radius: 6px; cursor: pointer; margin-right: 4px; font-weight: 600; }
+        .report-tab-btn.active { background: var(--accent); color: black; }
+
+        .date-picker-box { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; background: #0b132b; padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+        .date-picker-box input { background: transparent; border: none; color: var(--accent); font-weight: bold; font-size: 0.95rem; outline: none; width: 100%; }
+
+        .system-tools { display: flex; gap: 8px; margin-top: 20px; }
+        .tool-btn { flex: 1; padding: 10px; background: var(--bg-card); border: 1px solid var(--border); color: var(--text-sub); border-radius: 8px; font-size: 0.75rem; cursor: pointer; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🛵 Lashio Express Ultimate Pro</h1>
+        <div id="cloudStatus" class="cloud-badge">☁️ Syncing Cloud...</div>
+    </div>
+
+    <!-- Navigation Bar -->
+    <div class="tab-bar">
+        <div class="tab-item active" onclick="switchMainTab('office-tab', this)"><i class="fa-solid fa-building"></i> ရုံး Deli</div>
+        <div class="tab-item" onclick="switchMainTab('own-tab', this)"><i class="fa-solid fa-user-gear"></i> ကိုယ်ပိုင် Deli</div>
+        <div class="tab-item" onclick="switchMainTab('directory-tab', this)"><i class="fa-solid fa-store"></i> ဆိုင်/ဂိတ်/နေရာ</div>
+        <div class="tab-item" onclick="switchMainTab('contacts-tab', this)"><i class="fa-solid fa-address-book"></i> Contacts</div>
+    </div>
+
+    <!-- ================= TAB 1: ရုံး DELI အပိုင်း ================= -->
+    <div id="office-tab" class="tab-content active">
+        <!-- Monthly Way Counter -->
+        <div class="stat-card">
+            <div class="stat-box">
+                <h4>ဒီလ ရုံး Way စုစုပေါင်း</h4>
+                <p id="officeMonthlyWays">0 ဝေ့</p>
+            </div>
+            <div class="stat-box">
+                <h4>ဒီနေ့ ရုံး Way</h4>
+                <p id="officeDailyWays">0 ဝေ့</p>
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-building-columns"></i> ရုံးလုပ်ငန်းစဉ်များနှင့် စာရင်းများ</h2>
+        <div class="grid-container">
+            <div class="btn-card c-orange" onclick="openModule('officeDeli')"><i class="fa-solid fa-money-bill-wave"></i><span>ရုံး Deli ခ (60% Auto)</span></div>
+            <div class="btn-card c-blue" onclick="openModule('orders')"><i class="fa-solid fa-box-archive"></i><span>ရုံး Order များ</span></div>
+            <div class="btn-card c-purple" onclick="openWaySort('office')"><i class="fa-solid fa-list-ol"></i><span>ရုံး Way စီရန်</span></div>
+            <div class="btn-card c-yellow" onclick="openModule('wayLogs')"><i class="fa-solid fa-route"></i><span>DeliWay မှတ်တမ်း</span></div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-gas-pump"></i> ရုံးပိုင်း ကုန်ကျစရိတ်များ</h2>
+        <div class="grid-container">
+            <div class="btn-card c-red" onclick="openModule('fuel')"><i class="fa-solid fa-gas-pump"></i><span>ဆီဖိုး</span></div>
+            <div class="btn-card c-gray" onclick="openModule('repair')"><i class="fa-solid fa-wrench"></i><span>ဆိုင်ကယ်ပြင်စရိတ်</span></div>
+            <div class="btn-card c-gray" style="grid-column: span 2;" onclick="openModule('general')"><i class="fa-solid fa-receipt"></i><span>အထွေထွေအသုံးစရိတ်</span></div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-chart-line"></i> ရုံးပိုင်း စာရင်းချုပ်များ (ရက်အလိုက် ကြည့်ရန်)</h2>
+        <div class="btn-card c-cyan" style="width:100%;" onclick="openReports('office')">
+            <i class="fa-solid fa-chart-pie"></i><span>ရုံးပိုင်း ၁ ရက်ချင်းစီ / လချုပ် သီးသန့်ကြည့်ရန်</span>
+        </div>
+    </div>
+
+    <!-- ================= TAB 2: ကိုယ်ပိုင် DELI အပိုင်း ================= -->
+    <div id="own-tab" class="tab-content">
+        <!-- Monthly Personal Way Counter -->
+        <div class="stat-card">
+            <div class="stat-box">
+                <h4>ဒီလ ကိုယ်ပိုင် Way စုစုပေါင်း</h4>
+                <p id="ownMonthlyWays">0 ဝေ့</p>
+            </div>
+            <div class="stat-box">
+                <h4>ဒီနေ့ ကိုယ်ပိုင် Way</h4>
+                <p id="ownDailyWays">0 ဝေ့</p>
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-wallet"></i> ကိုယ်ပိုင် အော်ဒါ / Way များ</h2>
+        <div class="grid-container">
+            <div class="btn-card c-pink" onclick="openModule('ownDeli')">
+                <i class="fa-solid fa-hand-holding-dollar"></i><span>ကိုယ်ပိုင် Deli ခ မှတ်ရန် (100%)</span>
+            </div>
+            <div class="btn-card c-purple" onclick="openWaySort('own')">
+                <i class="fa-solid fa-arrow-down-short-wide"></i><span>ကိုယ်ပိုင် Way အစဉ်လိုက်စီရန်</span>
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-calculator"></i> ကိုယ်ပိုင် စာရင်းချုပ် (ရက်အလိုက် ကြည့်ရန်)</h2>
+        <div class="btn-card c-green" style="width:100%;" onclick="openReports('own')">
+            <i class="fa-solid fa-file-invoice-dollar"></i><span>ကိုယ်ပိုင် ၁ ရက်ချင်းစီ / လချုပ် စာရင်းကြည့်ရန်</span>
+        </div>
+    </div>
+
+    <!-- ================= TAB 3: DIRECTORY ================= -->
+    <div id="directory-tab" class="tab-content">
+        <h2 class="section-title"><i class="fa-solid fa-store"></i> စျေးဆိုင်နှင့် ကုန်စုံများ</h2>
+        <div class="grid-container">
+            <div class="btn-card c-red" onclick="openModule('shop_meat')"><i class="fa-solid fa-drumstick-bite"></i><span>ကြက်ကြော်/အသား</span></div>
+            <div class="btn-card c-cyan" onclick="openModule('shop_drinks')"><i class="fa-solid fa-bottle-water"></i><span>အအေးများ</span></div>
+            <div class="btn-card c-blue" onclick="openModule('shop_electronics')"><i class="fa-solid fa-plug"></i><span>လျှပ်စစ်ပစ္စည်း</span></div>
+            <div class="btn-card c-pink" onclick="openModule('shop_cosmetics')"><i class="fa-solid fa-spray-can"></i><span>အလှကုန်</span></div>
+            <div class="btn-card c-green" onclick="openModule('shop_consumer')"><i class="fa-solid fa-soap"></i><span>လူသုံးကုန်</span></div>
+            <div class="btn-card c-purple" onclick="openModule('shop_flowers')"><i class="fa-solid fa-seedling"></i><span>ပန်းစည်း</span></div>
+            <div class="btn-card c-yellow" onclick="openModule('shop_cakes')"><i class="fa-solid fa-cake-candles"></i><span>မွေးနေ့ကိတ်</span></div>
+            <div class="btn-card c-orange" onclick="openModule('shop_bakery')"><i class="fa-solid fa-bread-slice"></i><span>မုန့်တိုက်</span></div>
+            <div class="btn-card c-gray" onclick="openModule('shop_grocery')"><i class="fa-solid fa-cart-shopping"></i><span>ကုန်စုံဆိုင်</span></div>
+            <div class="btn-card c-cyan" onclick="openModule('shop_baby')"><i class="fa-solid fa-baby-carriage"></i><span>ကလေးပစ္စည်း</span></div>
+            <div class="btn-card c-green" onclick="openModule('shop_fruits')"><i class="fa-solid fa-apple-whole"></i><span>အသီးအနှံ</span></div>
+            <div class="btn-card c-red" onclick="openModule('shop_food')"><i class="fa-solid fa-bowl-food"></i><span>အသင့်စား</span></div>
+            <div class="btn-card c-blue" style="grid-column: span 2;" onclick="openModule('shop_medical')"><i class="fa-solid fa-pills"></i><span>ဆေးဝါးများ</span></div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-bus"></i> ကားဂိတ်များ</h2>
+        <div class="grid-container">
+            <div class="btn-card c-blue" onclick="openModule('bus_mansu')"><i class="fa-solid fa-van-shuttle"></i><span>မန်ဆူ</span></div>
+            <div class="btn-card c-green" onclick="openModule('bus_zaygyi')"><i class="fa-solid fa-van-shuttle"></i><span>ကားလေးကွင်း ဈေးကြီး</span></div>
+            <div class="btn-card c-orange" onclick="openModule('bus_41')"><i class="fa-solid fa-van-shuttle"></i><span>41 ကားကွင်း</span></div>
+            <div class="btn-card c-purple" onclick="openModule('bus_namakho')"><i class="fa-solid fa-bus-simple"></i><span>နာမခေါ်ကားကြီးကွင်း</span></div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-map-location-dot"></i> ရပ်ကွက်အလိုက် နေရာများ (Auto-Filter)</h2>
+        <div class="grid-container grid-3">
+            <script>
+                for(let i=1; i<=12; i++) {
+                    document.write(`<div class="btn-card c-gray" style="padding:10px 4px;" onclick="openWard(${i})"><span>ရပ်ကွက် ${i}</span></div>`);
+                }
+            </script>
+        </div>
+    </div>
+
+    <!-- ================= TAB 4: CONTACTS ================= -->
+    <div id="contacts-tab" class="tab-content">
+        <h2 class="section-title"><i class="fa-solid fa-address-book"></i> ဖုန်းနံပါတ်များ & အဆက်အသွယ်</h2>
+        <div class="grid-container">
+            <div class="btn-card c-cyan" style="grid-column: span 2;" onclick="openModule('phones')">
+                <i class="fa-solid fa-phone-volume"></i><span>ဖုန်းနံပါတ် စာရင်းမှတ်ရန် / ရှာရန်</span>
+            </div>
+            <div class="btn-card c-green" style="grid-column: span 2;" onclick="openModule('locations')">
+                <i class="fa-solid fa-map-pin"></i><span>လာရှိုးနေရာ အမှတ်အသား မှတ်တမ်းများ</span>
+            </div>
+        </div>
+
+        <h2 class="section-title"><i class="fa-solid fa-floppy-disk"></i> Data Backup & Restore</h2>
+        <div class="system-tools">
+            <div class="tool-btn" onclick="exportBackup()"><i class="fa-solid fa-download"></i> Backup ယူမည်</div>
+            <div class="tool-btn" onclick="document.getElementById('importFile').click()"><i class="fa-solid fa-upload"></i> Restore တင်မည်</div>
+            <input type="file" id="importFile" style="display:none;" onchange="importBackup(event)" accept=".json">
+        </div>
+    </div>
+
+    <!-- Modal Layout -->
+    <div class="modal" id="appModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle" style="color:var(--accent);">Title</h3>
+                <button class="close-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Firebase System Integration -->
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyAYU-T0Up_TdX6aaCY4fPD6V",
+            authDomain: "lashio-express.firebaseapp.com",
+            projectId: "lashio-express",
+            storageBucket: "lashio-express.firebasestorage.app",
+            messagingSenderId: "261763555544",
+            appId: "1:261763555544:web:3d427f30146",
+            measurementId: "G-SL17PV26GJ",
+            databaseURL: "https://lashio-express-default-rtdb.firebaseio.com"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const fbDB = firebase.database();
+
+        const DB_KEY = 'lashio_deli_v9_db';
+        let dbTemplate = {
+            orders: [], locations: [], phones: [], ownDeli: [], officeDeli: [], fuel: [], repair: [], general: [], wayLogs: [],
+            shop_meat: [], shop_drinks: [], shop_electronics: [], shop_cosmetics: [], shop_consumer: [], shop_flowers: [], 
+            shop_cakes: [], shop_bakery: [], shop_grocery: [], shop_baby: [], shop_fruits: [], shop_food: [], shop_medical: [],
+            bus_mansu: [], bus_zaygyi: [], bus_41: [], bus_namakho: []
+        };
+        
+        let db = JSON.parse(localStorage.getItem(DB_KEY));
+        if (!db) {
+            let oldDb = JSON.parse(localStorage.getItem('lashio_deli_v7_db')) || JSON.parse(localStorage.getItem('deli_app_v6_db'));
+            db = oldDb ? { ...dbTemplate, ...oldDb } : dbTemplate;
+        }
+
+        let currentActiveModule = null;
+
+        fbDB.ref('lashio_express_db').on('value', (snapshot) => {
+            const data = snapshot.val();
+            if (data) {
+                db = { ...dbTemplate, ...data };
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+                document.getElementById('cloudStatus').className = 'cloud-badge online';
+                document.getElementById('cloudStatus').innerText = '🟢 Cloud Live Sync Active';
+                updateWayCounters();
+                if(currentActiveModule) {
+                    renderDataList(currentActiveModule, db[currentActiveModule]);
+                }
+            }
+        });
+
+        const moduleMap = {
+            orders: 'ပစ္စည်း Order များ', locations: 'လာရှိုးနေရာ အမှတ်အသားများ', phones: 'ဖုန်းနံပါတ်များ',
+            ownDeli: 'ကိုယ်ပိုင် Deli ခ (100%)', officeDeli: 'ရုံး Deli ခ (60% Auto)', fuel: 'ဆီဖိုး', repair: 'ဆိုင်ကယ်ပြင်စရိတ်', general: 'အထွေထွေစရိတ်', wayLogs: 'DeliWay မှတ်တမ်းများ',
+            shop_meat: 'ကြက်ကြော် / အသားများ', shop_drinks: 'အအေးများ', shop_electronics: 'လျှပ်စစ်ပစ္စည်းများ', shop_cosmetics: 'အလှကုန်',
+            shop_consumer: 'လူသုံးကုန်', shop_flowers: 'ပန်းစည်း', shop_cakes: 'မွေးနေ့ကိတ်', shop_bakery: 'မုန့်တိုက်',
+            shop_grocery: 'လက်ကား / ကုန်စုံဆိုင်', shop_baby: 'ကလေးပစ္စည်းများ', shop_fruits: 'အသီးအနှံ', shop_food: 'ဒံပေါက် / အသင့်စား', shop_medical: 'ဆေးဝါးများ',
+            bus_mansu: 'မန်ဆူ ကားဂိတ်', bus_zaygyi: 'ကားလေးကွင်း ဈေးကြီး', bus_41: '41 ကားကွင်း', bus_namakho: 'နာမခေါ်ကားကြီးကွင်း'
+        };
+
+        function switchMainTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+            document.querySelectorAll('.tab-item').forEach(ti => ti.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+        }
+
+        function saveDB() {
+            try { 
+                localStorage.setItem(DB_KEY, JSON.stringify(db));
+                fbDB.ref('lashio_express_db').set(db);
+                updateWayCounters();
+            } catch (e) { 
+                alert('Storage ပြည့်ပါပြီ။ ဓာတ်ပုံ ပမာဏ ကြီးလွန်းပါသဖြင့် ပုံဟောင်းအချို့ ဖျက်ပေးပါ။'); 
+            }
+        }
+
+        /* Calculate Monthly and Daily Ways Count */
+        function updateWayCounters() {
+            const now = new Date();
+            const isToday = (d) => new Date(d).toDateString() === now.toDateString();
+            const isThisMonth = (d) => {
+                const dt = new Date(d);
+                return dt.getMonth() === now.getMonth() && dt.getFullYear() === now.getFullYear();
+            };
+
+            // Office Ways Counter
+            const officeDaily = (db.officeDeli || []).filter(i => isToday(i.date)).reduce((s, i) => s + (i.wayCount || 1), 0);
+            const officeMonthly = (db.officeDeli || []).filter(i => isThisMonth(i.date)).reduce((s, i) => s + (i.wayCount || 1), 0);
+            document.getElementById('officeDailyWays').innerText = `${officeDaily} ဝေ့`;
+            document.getElementById('officeMonthlyWays').innerText = `${officeMonthly} ဝေ့`;
+
+            // Personal Ways Counter
+            const ownDaily = (db.ownDeli || []).filter(i => isToday(i.date)).reduce((s, i) => s + (i.wayCount || 1), 0);
+            const ownMonthly = (db.ownDeli || []).filter(i => isThisMonth(i.date)).reduce((s, i) => s + (i.wayCount || 1), 0);
+            document.getElementById('ownDailyWays').innerText = `${ownDaily} ဝေ့`;
+            document.getElementById('ownMonthlyWays').innerText = `${ownMonthly} ဝေ့`;
+        }
+
+        function formatDateTime(str) {
+            const d = str ? new Date(str) : new Date();
+            return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        }
+
+        function getWardOptionsHtml() {
+            let options = '<option value="">ရပ်ကွက် မရွေးရသေးပါ</option>';
+            for(let i=1; i<=12; i++) { options += `<option value="${i}">ရပ်ကွက် ${i}</option>`; }
+            return options;
+        }
+
+        function openModule(type) {
+            currentActiveModule = type;
+            const modal = document.getElementById('appModal');
+            document.getElementById('modalTitle').innerText = moduleMap[type];
+            
+            const needsSearch = !['orders', 'ownDeli', 'officeDeli', 'fuel', 'repair', 'general', 'wayLogs'].includes(type);
+            let searchHtml = needsSearch ? `<input type="text" class="search-box" placeholder="🔍 စာရိုက်ရှာဖွေရန်..." oninput="filterData('${type}', this.value)">` : '';
+
+            document.getElementById('modalBody').innerHTML = getModuleFormHtml(type) + searchHtml + `<div class="data-list" id="dataList"></div>`;
+            renderDataList(type, db[type]);
+            modal.style.display = 'flex';
+        }
+
+        function getModuleFormHtml(type) {
+            if (type.startsWith('shop_') || type.startsWith('bus_') || type === 'locations') {
+                return `
+                    <form onsubmit="handleSave(event, '${type}')">
+                        <div class="form-group"><label>အမည် (ဆိုင်/ဂိတ်/နေရာ)</label><input type="text" id="f_title" required></div>
+                        <div class="form-group"><label>ရပ်ကွက်</label><select id="f_ward">${getWardOptionsHtml()}</select></div>
+                        <div class="form-group"><label>လမ်း/မှတ်ချက်</label><input type="text" id="f_note" placeholder="ဥပမာ - မိန်လမ်းမကြီးပေါ်"></div>
+                        <div class="form-group"><label>ဖုန်းနံပါတ်</label><input type="tel" id="f_phone"></div>
+                        <div class="form-group"><label>ဓာတ်ပုံ</label><input type="file" id="f_img" accept="image/*"></div>
+                        <button class="submit-btn">သိမ်းဆည်းမည်</button>
+                    </form><hr style="border-color:var(--border); margin:12px 0;">`;
+            } else if (type === 'orders') {
+                return `<form onsubmit="handleSave(event, '${type}')">
+                        <div class="form-group"><label>ဝယ်သူအမည်/နေရာ</label><input type="text" id="f_title" required></div>
+                        <div class="form-group"><label>ရပ်ကွက်</label><select id="f_ward">${getWardOptionsHtml()}</select></div>
+                        <div class="form-group"><label>ပစ္စည်းဖိုး (COD)</label><input type="number" id="f_amount" required></div>
+                        <button class="submit-btn">သိမ်းဆည်းမည်</button></form><hr style="border-color:var(--border); margin:12px 0;">`;
+            } else if (type === 'officeDeli' || type === 'ownDeli') {
+                return `<form onsubmit="handleSave(event, '${type}')">
+                        <div class="form-group"><label>အကြောင်းအရာ / ပို့ဆောင်သည့်နေရာ</label><input type="text" id="f_title" required></div>
+                        <div class="form-group"><label>ရပ်ကွက် ရွေးရန်</label><select id="f_ward">${getWardOptionsHtml()}</select></div>
+                        <div class="form-group"><label>Deli ခ စုစုပေါင်း (Ks)</label><input type="number" id="f_amount" required></div>
+                        <div class="form-group"><label>Way အရေအတွက် (ဝေ့)</label><input type="number" id="f_wayCount" value="1" min="1" required></div>
+                        <button class="submit-btn">သိမ်းဆည်းမည်</button></form><hr style="border-color:var(--border); margin:12px 0;">`;
+            } else if (['fuel', 'repair', 'general'].includes(type)) {
+                return `<form onsubmit="handleSave(event, '${type}')">
+                        <div class="form-group"><label>အကြောင်းအရာ</label><input type="text" id="f_title" required></div>
+                        <div class="form-group"><label>ပမာဏ (Ks)</label><input type="number" id="f_amount" required></div>
+                        <button class="submit-btn">သိမ်းဆည်းမည်</button></form><hr style="border-color:var(--border); margin:12px 0;">`;
+            } else {
+                return `<form onsubmit="handleSave(event, '${type}')"><div class="form-group"><label>အကြောင်းအရာ</label><input type="text" id="f_title" required></div><button class="submit-btn">သိမ်းဆည်းမည်</button></form><hr style="border-color:var(--border); margin:12px 0;">`;
+            }
+        }
+
+        function compressImage(file, callback) {
+            const reader = new FileReader();
+            reader.readAsDataURL(file);
+            reader.onload = function (event) {
+                const img = new Image(); img.src = event.target.result;
+                img.onload = function () {
+                    const canvas = document.createElement('canvas'); const ctx = canvas.getContext('2d');
+                    const maxWidth = 400; const scale = maxWidth / img.width;
+                    canvas.width = maxWidth; canvas.height = img.height * scale;
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', 0.5));
+                };
+            };
+        }
+
+        function handleSave(e, type) {
+            e.preventDefault();
+            const newItem = { id: Date.now(), date: new Date().toISOString() };
+            if(document.getElementById('f_title')) newItem.title = document.getElementById('f_title').value.trim();
+            if(document.getElementById('f_amount')) newItem.amount = parseFloat(document.getElementById('f_amount').value) || 0;
+            if(document.getElementById('f_phone')) newItem.phone = document.getElementById('f_phone').value;
+            if(document.getElementById('f_note')) newItem.note = document.getElementById('f_note').value;
+            if(document.getElementById('f_ward')) newItem.ward = document.getElementById('f_ward').value;
+            if(document.getElementById('f_wayCount')) newItem.wayCount = parseInt(document.getElementById('f_wayCount').value) || 1;
+            
+            if(type === 'officeDeli') newItem.net60 = newItem.amount * 0.6;
+
+            const imgInput = document.getElementById('f_img');
+            if (imgInput && imgInput.files[0]) {
+                compressImage(imgInput.files[0], function(base64) {
+                    newItem.img = base64; 
+                    saveItemProcess(type, newItem);
+                });
+            } else { 
+                saveItemProcess(type, newItem); 
+            }
+            e.target.reset();
+        }
+
+        function saveItemProcess(type, newItem) {
+            if(!db[type]) db[type] = [];
+            db[type].unshift(newItem);
+
+            if(newItem.ward) {
+                if(!db.locations) db.locations = [];
+                db.locations.unshift({ 
+                    id: Date.now() + 5, title: newItem.title, ward: newItem.ward, 
+                    note: newItem.note || '', phone: newItem.phone || '', img: newItem.img || '', date: newItem.date,
+                    categoryName: moduleMap[type] || 'နေရာမှတ်တမ်း'
+                });
+            }
+
+            saveDB(); 
+            renderDataList(type, db[type]);
+            alert('သိမ်းဆည်းပြီးပါပြီ!');
+        }
+
+        function renderDataList(type, listData) {
+            const container = document.getElementById('dataList');
+            if(!container) return;
+            container.innerHTML = '';
+
+            if(!listData || listData.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:var(--text-sub); font-size:0.8rem; margin-top:12px;">မှတ်တမ်း မရှိသေးပါ။</p>';
+                return;
+            }
+
+            listData.forEach(item => {
+                const div = document.createElement('div'); div.className = 'data-item';
+                let amtDisplay = '';
+                if (type === 'officeDeli') amtDisplay = `<b style="color:var(--accent);">60%: ${(item.net60 || item.amount*0.6).toLocaleString()}</b><br><small style="color:var(--text-sub);">(${item.wayCount||1} ဝေ့)</small>`;
+                else if (type === 'ownDeli') amtDisplay = `<b style="color:var(--success);">${item.amount.toLocaleString()} Ks</b><br><small style="color:var(--text-sub);">(${item.wayCount||1} ဝေ့)</small>`;
+                else if (item.amount !== undefined) amtDisplay = `<b style="color:var(--accent);">${item.amount.toLocaleString()} Ks</b>`;
+
+                let categoryTag = item.categoryName ? `<br><small style="color:var(--warning);">[${item.categoryName}]</small>` : '';
+                let wardTag = item.ward ? `<span style="background:var(--border); padding:2px 6px; border-radius:4px; font-size:0.75rem; margin-left:6px;">ရပ်ကွက် ${item.ward}</span>` : '';
+
+                div.innerHTML = `
+                    <div style="flex:1;">
+                        <b>${item.title || ''}</b> ${wardTag} ${categoryTag}
+                        ${item.phone ? `<br><small>📞 ${item.phone}</small> <button class="copy-btn" onclick="copyText('${item.phone}')">Copy</button>` : ''}
+                        ${item.note ? `<br><small>📝 ${item.note}</small>` : ''}
+                        ${item.img ? `<br><img src="${item.img}" class="img-preview">` : ''}
+                        <br><small style="color:var(--text-sub);">${formatDateTime(item.date)}</small>
+                    </div>
+                    <div style="text-align:right;">
+                        ${amtDisplay}<br>
+                        <button onclick="deleteItem('${type}', ${item.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; margin-top:8px;"><i class="fa-solid fa-trash"></i></button>
+                    </div>`;
+                container.appendChild(div);
+            });
+        }
+
+        /* Way Sorting Logic for both Office and Personal */
+        function openWaySort(scope = 'office') {
+            currentActiveModule = null;
+            const modal = document.getElementById('appModal');
+            document.getElementById('modalTitle').innerText = scope === 'own' ? 'ကိုယ်ပိုင် Way အစဉ်လိုက်စီရန်' : 'ရုံး Way အစဉ်လိုက်စီရန်';
+            
+            const listSource = scope === 'own' ? db.ownDeli : db.orders;
+            const merged = [];
+            (listSource || []).forEach(o => {
+                const ex = merged.find(m => m.title.toLowerCase() === o.title.toLowerCase());
+                if(ex) { ex.amount += o.amount; ex.count += (o.wayCount || 1); } 
+                else { merged.push({ title: o.title, amount: o.amount, count: (o.wayCount || 1), ward: o.ward }); }
+            });
+            window.tempWays = merged;
+
+            let html = merged.map((o, idx) => `
+                <div class="data-item" style="margin-bottom:8px;">
+                    <span><b>${idx+1}။ ${o.title}</b> ${o.ward ? `<small style="color:var(--warning);">(ရပ်ကွက် ${o.ward})</small>`:''} <small style="color:var(--accent);">[${o.count} ဝေ့]</small> (${o.amount.toLocaleString()} Ks)</span>
+                    <input type="text" placeholder="ဥပမာ- ၁ ဝေ့" id="ws_${idx}" style="width:80px; padding:6px; background:#0b132b; border:1px solid var(--border); color:white; border-radius:6px;">
+                </div>`).join('');
+            
+            document.getElementById('modalBody').innerHTML = html + (merged.length ? `<button class="submit-btn" onclick="genWays()">Way အစဉ်လိုက် စာရင်းထုတ်မည်</button>` : '<p style="text-align:center; color:var(--text-sub);">Way မရှိသေးပါ။</p>') + `<div class="report-box" id="ws_res" style="display:none; margin-top:12px;"></div>`;
+            modal.style.display = 'flex';
+        }
+
+        function genWays() {
+            let t = "<b>📋 ယနေ့ Way အစီအစဉ်:</b><br><br>";
+            window.tempWays.forEach((o, i) => { t += `• ${o.title} ${o.ward ? '(ရပ်ကွက် '+o.ward+')' : ''} [${o.count} ဝေ့] (${o.amount.toLocaleString()} Ks) - ${document.getElementById(`ws_${i}`).value || `${i+1} ဝေ့`}<br>`; });
+            document.getElementById('ws_res').innerHTML = t + `<br><button class="copy-btn" style="padding:6px 12px;" onclick="copyText(document.getElementById('ws_res').innerText)">Copy ကူးမည်</button>`;
+            document.getElementById('ws_res').style.display = 'block';
+        }
+
+        /* Pro Reports Logic with Date Picker Filter */
+        function openReports(scope = 'office') {
+            currentActiveModule = null;
+            const modal = document.getElementById('appModal');
+            document.getElementById('modalTitle').innerText = scope === 'own' ? 'ကိုယ်ပိုင် Deli စာရင်းချုပ်' : 'ရုံးပိုင်း စာရင်းချုပ်';
+            
+            const todayStr = new Date().toISOString().split('T')[0];
+            
+            document.getElementById('modalBody').innerHTML = `
+                <div class="date-picker-box">
+                    <i class="fa-solid fa-calendar-day" style="color:var(--accent);"></i>
+                    <input type="date" id="repDate" value="${todayStr}" onchange="calcRep('date', this, '${scope}')">
+                </div>
+                <div>
+                    <button class="report-tab-btn active" onclick="calcRep('date', this, '${scope}')">ရွေးထားသည့်ရက်</button>
+                    <button class="report-tab-btn" onclick="calcRep('month', this, '${scope}')">ဒီလ လချုပ်</button>
+                </div>
+                <div class="report-box" id="rep_con"></div>`;
+            modal.style.display = 'flex'; 
+            calcRep('date', document.getElementById('repDate'), scope);
+        }
+
+        function calcRep(mode, btn, scope) {
+            if(btn.tagName === 'BUTTON') {
+                document.querySelectorAll('.report-tab-btn').forEach(b => b.classList.remove('active')); 
+                btn.classList.add('active');
+            }
+            
+            const selectedDateVal = document.getElementById('repDate').value;
+            const targetDate = new Date(selectedDateVal);
+            const now = new Date();
+
+            const fFn = (i) => { 
+                if(!i.date) return false; 
+                const d = new Date(i.date);
+                if(mode === 'date') return d.toDateString() === targetDate.toDateString();
+                if(mode === 'month') return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+            };
+
+            if (scope === 'own') {
+                const ownItems = (db.ownDeli||[]).filter(fFn);
+                const ownSum = ownItems.reduce((s,i)=>s+i.amount,0);
+                const ownWays = ownItems.reduce((s,i)=>s+(i.wayCount||1),0);
+
+                document.getElementById('rep_con').innerHTML = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <span>စုစုပေါင်း Delivery Way:</span><b style="color:var(--accent);">${ownWays} ဝေ့</b>
+                    </div>
+                    <hr style="border-color:var(--border); margin:8px 0;">
+                    <div style="display:flex; justify-content:space-between; font-size:1.1rem; color:var(--success);">
+                        <span>ကိုယ်ပိုင် Deli ရရှိငွေ (100%):</span><b>${ownSum.toLocaleString()} Ks</b>
+                    </div>`;
+            } else {
+                const offItems = (db.officeDeli||[]).filter(fFn);
+                const off60 = offItems.reduce((s,i)=>s+(i.net60!==undefined?i.net60:i.amount*0.6),0);
+                const offWays = offItems.reduce((s,i)=>s+(i.wayCount||1),0);
+
+                const fuelSum = (db.fuel||[]).filter(fFn).reduce((s,i)=>s+i.amount,0);
+                const repairSum = (db.repair||[]).filter(fFn).reduce((s,i)=>s+i.amount,0);
+                const generalSum = (db.general||[]).filter(fFn).reduce((s,i)=>s+i.amount,0);
+                const totalExp = fuelSum + repairSum + generalSum;
+
+                document.getElementById('rep_con').innerHTML = `
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px;">
+                        <span>ရုံး စုစုပေါင်း Way:</span><b style="color:var(--accent);">${offWays} ဝေ့</b>
+                    </div>
+                    <div style="display:flex; justify-content:space-between; margin-bottom:8px; color:var(--warning);">
+                        <span>ရုံး Deli ခ (ရမည့် 60%):</span><b>${off60.toLocaleString()} Ks</b>
+                    </div>
+                    <hr style="border-color:var(--border); margin:8px 0;">
+                    <div style="display:flex; justify-content:space-between; color:var(--danger); margin-bottom:4px;"><span>⛽ ဆီဖိုး:</span><span>-${fuelSum.toLocaleString()} Ks</span></div>
+                    <div style="display:flex; justify-content:space-between; color:var(--danger); margin-bottom:4px;"><span>🔧 ဆိုင်ကယ်ပြင်စရိတ်:</span><span>-${repairSum.toLocaleString()} Ks</span></div>
+                    <div style="display:flex; justify-content:space-between; color:var(--danger); margin-bottom:4px;"><span>📝 အထွေထွေစရိတ်:</span><span>-${generalSum.toLocaleString()} Ks</span></div>
+                    <hr style="border-color:var(--border); margin:8px 0;">
+                    <div style="display:flex; justify-content:space-between; font-size:1.1rem; font-weight:bold; color:var(--accent);">
+                        <span>ရုံးပိုင်း အသားတင် ကျန်ငွေ:</span><span>${(off60 - totalExp).toLocaleString()} Ks</span>
+                    </div>`;
+            }
+        }
+
+        function filterData(type, query) {
+            const q = query.toLowerCase();
+            const filtered = (db[type] || []).filter(i => 
+                (i.title && i.title.toLowerCase().includes(q)) || 
+                (i.phone && i.phone.includes(q)) || 
+                (i.note && i.note.toLowerCase().includes(q)) ||
+                (i.ward && i.ward.includes(q))
+            );
+            renderDataList(type, filtered);
+        }
+
+        function copyText(text) { navigator.clipboard.writeText(text); alert('ကူးယူပြီးပါပြီ: ' + text); }
+        function deleteItem(type, id) { 
+            if(confirm('ဖျက်မှာ သေချာပါသလား?')) {
+                db[type] = db[type].filter(item => item.id !== id); 
+                saveDB(); 
+                renderDataList(type, db[type]); 
+            }
+        }
+
+        function openWard(num) {
+            currentActiveModule = null;
+            const modal = document.getElementById('appModal');
+            document.getElementById('modalTitle').innerText = `ရပ်ကွက် (${num}) နေရာများ စာရင်း`;
+            document.getElementById('modalBody').innerHTML = `
+                <input type="text" class="search-box" placeholder="🔍 နာမည် သို့မဟုတ် နေရာ ရှာရန်..." oninput="filterWardData(${num}, this.value)">
+                <div class="data-list" id="dataList"></div>
+            `;
+            filterWardData(num, '');
+            modal.style.display = 'flex';
+        }
+
+        function filterWardData(num, query) {
+            const wardStr = num.toString();
+            let allWardData = [];
+
+            Object.keys(db).forEach(modKey => {
+                if(Array.isArray(db[modKey])) {
+                    db[modKey].forEach(item => {
+                        if(item.ward && item.ward.toString() === wardStr) {
+                            if(!allWardData.some(a => a.id === item.id)) {
+                                allWardData.push({...item, categoryName: item.categoryName || moduleMap[modKey] || 'နေရာမှတ်တမ်း'});
+                            }
+                        }
+                    });
+                }
+            });
+
+            if (query) {
+                const q = query.toLowerCase();
+                allWardData = allWardData.filter(i => (i.title && i.title.toLowerCase().includes(q)) || (i.note && i.note.toLowerCase().includes(q)));
+            }
+            renderDataList('locations', allWardData); 
+        }
+
+        function exportBackup() {
+            const a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db));
+            a.download = `LashioDeli_Backup_${new Date().toISOString().slice(0,10)}.json`; document.body.appendChild(a); a.click(); a.remove();
+        }
+        function importBackup(e) {
+            const r = new FileReader(); r.onload = e => {
+                try { db = JSON.parse(e.target.result); saveDB(); alert("Restore အောင်မြင်ပါသည်။"); location.reload(); } catch(err) { alert("File မမှန်ပါ။"); }
+            }; r.readAsText(e.target.files[0]);
+        }
+        function closeModal() { 
+            currentActiveModule = null;
+            document.getElementById('appModal').style.display = 'none'; 
+        }
+
+        // Initial Load Call
+        updateWayCounters();
+    </script>
+</body>
+</html>
